@@ -92,7 +92,19 @@ def test_inventory_disabled_and_units_use_isolated_state():
             1794441600, 1797033600, 1797034410)
         assert (new["not_before"], new["issue_until"], new["verify_until"]) == (
             1794441600, 1803772800, 1803773610)
-        assert new["ceilings"] == old["ceilings"]
+        sweep_sources = ("docker-update", "docker-update-agent") if host in {
+            "omarchy-pc", "omarchy-normandy"} else ()
+        assert new["ceilings"] == old["ceilings"] + [
+            {"audience": "akasha", "profile": "feed-writer", "project": "chaldea",
+             "source": source, "grants": [{"resource": source, "actions": ["append"]}]}
+            for source in sweep_sources
+        ]
+        assert [grant for grant in policy[host]["grants"]
+                if grant["source"] in ("docker-update", "docker-update-agent")] == [
+            {"uid": 1000, "audience": "akasha", "action": "append", "source": source,
+             "host": host, "kind": "feed_post", "profile": "feed-writer", "project": "chaldea"}
+            for source in sweep_sources
+        ]
         assert policy[host]["kid"] == new["kid"]
     assert key["not_before"] == 1794441600
     assert key["issue_until"] - key["not_before"] == 30 * 86400

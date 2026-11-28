@@ -27,7 +27,9 @@
     "grants": [
       {"uid":1000,"audience":"akasha","action":"append","source":"feed","host":"omarchy-pc","kind":"feed_post","profile":"feed-writer","project":"chaldea"},
       {"uid":1000,"audience":"akasha","action":"append","source":"omarchy-pc.fleet","host":"omarchy-pc","kind":"job_finished","profile":"fleet-timers","project":"chaldea"},
-      {"uid":1000,"audience":"akasha","action":"append","source":"omarchy-pc.toolfeedback","host":"omarchy-pc","kind":"tool_call","profile":"toolfeedback","project":"chaldea"}
+      {"uid":1000,"audience":"akasha","action":"append","source":"omarchy-pc.toolfeedback","host":"omarchy-pc","kind":"tool_call","profile":"toolfeedback","project":"chaldea"},
+      {"uid":1000,"audience":"akasha","action":"append","source":"docker-update","host":"omarchy-pc","kind":"feed_post","profile":"feed-writer","project":"chaldea"},
+      {"uid":1000,"audience":"akasha","action":"append","source":"docker-update-agent","host":"omarchy-pc","kind":"feed_post","profile":"feed-writer","project":"chaldea"}
     ]
   },
   "omarchy-macbook-air-igor": {
@@ -58,7 +60,9 @@
     "grants": [
       {"uid":1000,"audience":"akasha","action":"append","source":"backup","host":"omarchy-normandy","kind":"feed_post","profile":"feed-writer","project":"chaldea"},
       {"uid":1000,"audience":"akasha","action":"append","source":"drift-check","host":"omarchy-normandy","kind":"feed_post","profile":"feed-writer","project":"chaldea"},
-      {"uid":1000,"audience":"akasha","action":"append","source":"omarchy-normandy.toolfeedback","host":"omarchy-normandy","kind":"tool_call","profile":"toolfeedback","project":"chaldea"}
+      {"uid":1000,"audience":"akasha","action":"append","source":"omarchy-normandy.toolfeedback","host":"omarchy-normandy","kind":"tool_call","profile":"toolfeedback","project":"chaldea"},
+      {"uid":1000,"audience":"akasha","action":"append","source":"docker-update","host":"omarchy-normandy","kind":"feed_post","profile":"feed-writer","project":"chaldea"},
+      {"uid":1000,"audience":"akasha","action":"append","source":"docker-update-agent","host":"omarchy-normandy","kind":"feed_post","profile":"feed-writer","project":"chaldea"}
     ]
   }
 }
