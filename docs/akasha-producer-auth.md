@@ -98,6 +98,16 @@ than reverting to PKI. Supply the same qualified helper release pins on all path
 6. Record exact revisions, installed pins, accepted event IDs and check/apply/repeat
    outcomes per host before moving to the next. Server append-only scope stays as is.
 
+## Docker update sweep grants
+
+After Normandy publishes the updated ceilings under the existing issuer kids
+and homelab activates the matching Akasha registry, run the same per-host
+helper play with `-e '{"akasha_enable_docker_sweep_grants":true}'` on
+`omarchy-pc` and the infra alias `normandy` only. Use the current installed
+helper release pins, and check, apply and repeat. The play adds the two fixed
+append grants to the existing enrollment. Verify a `docker-update` feed post
+on each host.
+
 ## Rollback
 
 Set the same host's persistent chaldea_token_helper_authentik_enabled back to false

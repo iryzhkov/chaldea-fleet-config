@@ -724,6 +724,34 @@
             ]
           }
         ]
+      },
+      {
+        "audience": "akasha",
+        "profile": "feed-writer",
+        "project": "chaldea",
+        "source": "docker-update",
+        "grants": [
+          {
+            "resource": "docker-update",
+            "actions": [
+              "append"
+            ]
+          }
+        ]
+      },
+      {
+        "audience": "akasha",
+        "profile": "feed-writer",
+        "project": "chaldea",
+        "source": "docker-update-agent",
+        "grants": [
+          {
+            "resource": "docker-update-agent",
+            "actions": [
+              "append"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -943,6 +971,34 @@
         "grants": [
           {
             "resource": "omarchy-normandy.toolfeedback",
+            "actions": [
+              "append"
+            ]
+          }
+        ]
+      },
+      {
+        "audience": "akasha",
+        "profile": "feed-writer",
+        "project": "chaldea",
+        "source": "docker-update",
+        "grants": [
+          {
+            "resource": "docker-update",
+            "actions": [
+              "append"
+            ]
+          }
+        ]
+      },
+      {
+        "audience": "akasha",
+        "profile": "feed-writer",
+        "project": "chaldea",
+        "source": "docker-update-agent",
+        "grants": [
+          {
+            "resource": "docker-update-agent",
             "actions": [
               "append"
             ]

@@ -36,6 +36,24 @@
           - akasha_helper_grants_override is not defined or akasha_helper_grants_override | reject('in', akasha_helper_baseline.grants) | list | length == 0
         fail_msg: The grant override may only remove installed grants.
         quiet: true
+    - name: Select the approved Docker sweep grants for this enrolled host
+      when: akasha_enable_docker_sweep_grants | default(false) | bool
+      vars:
+        akasha_sweep_host: "{{ ansible_facts.hostname }}"
+        akasha_sweep_policy: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../access-trust/akasha-enrollment.json') | from_json)[akasha_sweep_host] }}"
+      block:
+        - name: Require an approved host and its existing issuer
+          ansible.builtin.assert:
+            that:
+              - akasha_sweep_host in ['omarchy-pc', 'omarchy-normandy']
+              - akasha_helper_baseline.issuer.name == 'chaldea:' ~ akasha_sweep_host
+              - akasha_helper_baseline.issuer.kid == akasha_sweep_policy.kid
+            quiet: true
+        - name: Read the two source grants from the host policy
+          ansible.builtin.set_fact:
+            akasha_sweep_grants: >-
+              {{ akasha_sweep_policy.grants
+                 | selectattr('source', 'in', ['docker-update', 'docker-update-agent']) | list }}
     - name: Reuse the installed enrollment without changing trust
       ansible.builtin.set_fact:
         chaldea_token_helper_enabled: true
@@ -44,7 +62,10 @@
         chaldea_token_helper_state: "{{ akasha_helper_baseline.state_file }}"
         # A caller play (homelab-infra) may pass grants it filtered this run, so
         # check mode sees the same grants as apply.
-        chaldea_token_helper_grants: "{{ akasha_helper_grants_override | default(akasha_helper_baseline.grants) }}"
+        chaldea_token_helper_grants: >-
+          {{ (akasha_helper_grants_override | default(akasha_helper_baseline.grants))
+             + (akasha_sweep_grants | reject('in', akasha_helper_baseline.grants) | list
+                if akasha_enable_docker_sweep_grants | default(false) | bool else []) }}
         chaldea_access_paths:
           bundle: "{{ akasha_helper_baseline.bundle_file }}"
           root: "{{ akasha_helper_baseline.anchor_file | dirname }}"
