@@ -45,6 +45,7 @@ agent_config_skills:
   - full-send
   - full-stop
   - grilling
+  - hill-climbing
   - huyang
   - ov-memory
   - ov-memory-curation
