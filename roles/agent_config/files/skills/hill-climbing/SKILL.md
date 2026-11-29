@@ -42,7 +42,11 @@ and list the issues that cost points.
 Choose the judge panel by what is being judged:
 
 - Visuals and UX: Astra (Codex provider) and Claude Fable, Igor's preferred visual judges.
-  When quota is tight, Astra alone is an acceptable panel; say so in the ledger.
+  When quota is tight, one of the two is an acceptable panel only if it is on a different
+  provider from whoever makes the changes, so Fable alone for Codex-authored work and Astra
+  alone for Claude-authored work. Record the quota evidence in the ledger. A same-provider
+  panel is allowed only under the review-delegation quota exception, with its evidence;
+  otherwise wait for the other-provider judge.
 - Technical design, code readability, API shape: Sol and Antigravity Neon, or whatever
   FATE (`chaldea_route`) and the live `orchestrator_capabilities` catalog offer under the
   review-delegation quota rules.
@@ -51,8 +55,10 @@ Choose the judge panel by what is being judged:
 The panel is fixed for the whole climb. Record each judge's provider, model and effort at
 baseline. If a judge becomes unavailable, either wait for it, or switch panels and rescore
 both the current best state and the candidate with the new panel before comparing them.
-Never compare scores from different panels. A target reached without the recorded panel is
-reported as unverified.
+Never compare scores from different panels. After a panel switch, rescore the original
+baseline commit with the new panel too, so the final report compares like with like; if
+that is not possible, report each score with its panel and give no overall delta. A target
+reached without the recorded panel is reported as unverified.
 
 Launch every judge through T3 `delegate_task` as described in review-delegation, with a
 fresh context each round. Never continue a judge thread with `t3_thread_send`: a judge that
@@ -188,7 +194,7 @@ Round N  <commit or "reverted">
 
 ## 6. Report
 
-The final report gives the baseline and final score, the stop reason, the kept changes in
+The final report gives the baseline and final score from the same panel, the stop reason, the kept changes in
 one line each with their effect, the notable rejected ideas, the guardrail results and any
 remaining issues the judges still raised. Link the ledger and the PR. Keep raw benchmark
 output and judge transcripts in the ledger or artifacts, not in chat.
