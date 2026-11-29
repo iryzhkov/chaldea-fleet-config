@@ -28,6 +28,8 @@
     "roles/agent_config/files/skills/full-stop/SKILL.md": "ba4cea2d741b47e2fed32124706223f5eea122f718d0a2e7c661343b345d7fd2",
     "roles/agent_config/files/skills/grilling/SKILL.md": "10ff989e7498b23b5acb49d5048f11dcd906757d2f79c5cdf8a00001381296f2",
     "roles/agent_config/files/skills/grilling/agents/openai.yaml": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b",
+    "roles/agent_config/files/skills/hill-climbing/SKILL.md": "abcf9b1c54db250f683e14c1f6834c768ce99621f346c21c6410960c931ccc82",
+    "roles/agent_config/files/skills/hill-climbing/agents/openai.yaml": "21cae4ff7011748e5b06fbf9ea309d443cbee4238a5f54fc97f63ef8469b2c7d",
     "roles/agent_config/files/skills/huyang/SKILL.md": "1d05a9eb8c1c9c60e131a1b4fb5bde92bd732db1ef229eeae9bf7049dd5e8913",
     "roles/agent_config/files/skills/ov-memory/SKILL.md": "f1ff69288dc88abd567e9258e7b066439b04a485ed0719faaa32a31108139226",
     "roles/agent_config/files/skills/ov-memory-curation/SKILL.md": "40b912438ac62a886555eb575ff902a6e1eba22a49b7f15e2cefaa794da43b72",
