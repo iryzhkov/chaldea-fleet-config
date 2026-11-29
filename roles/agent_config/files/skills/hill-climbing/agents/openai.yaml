@@ -1,0 +1,3 @@
+interface:
+  display_name: "Hill Climbing"
+  short_description: "Iterate against a score until target or plateau"
