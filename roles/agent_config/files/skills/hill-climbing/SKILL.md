@@ -5,10 +5,6 @@ description: Iterative improvement loop against a score. Each round measures or 
 
 # Hill climbing
 
-Hill climbing turns a fuzzy "make it better" into a loop with a number. Every round
-produces a score, every kept change must raise it, and every rejected change is reverted.
-The loop ends when the score reaches the target, stops improving, or the budget runs out.
-
 The loop works inside the authority the task already has. It adds no deployment,
 spending or access rights, and the usual review and CI rules still apply to the result.
 Load agent-workflow for the surrounding task, review-delegation before launching judges or
@@ -20,8 +16,9 @@ Write these down before the first change. They go at the top of the ledger (sect
 
 - **Objective**: one sentence, such as "settings page UX" or "cold start of `foo serve`".
 - **Score**: what is measured and how. It is either judged (independent reviewers rate the
-  artifact against a rubric) or measured (a benchmark command produces numbers). Section 2
-  and section 3 cover each kind.
+  artifact against a rubric, section 2) or measured (a benchmark command produces numbers,
+  section 3): wall time of a fixed workload, throughput at fixed concurrency, startup time,
+  peak RSS or steady-state heap, binary or bundle size, or token usage.
 - **Direction and target**: higher or lower, and the value that ends the climb. For judged
   climbs the usual target is 10/10 from every judge in the same round. For measured climbs
   pick a concrete goal such as "p50 under 200 ms" or "30% fewer input tokens"; when the user
@@ -42,15 +39,25 @@ Record the baseline score before changing anything. Without a baseline there is 
 A judged score comes from independent reviewers who rate the artifact on a 0 to 10 scale
 and list the issues that cost points.
 
-Choose judges by what is being judged:
+Choose the judge panel by what is being judged:
 
-- Visuals and UX: Astra (Codex provider) and Claude Fable. Use both when quota allows.
-- Technical design, code readability, API shape: Sol and Antigravity Neon.
-- Prefer at least one judge on a different provider from whoever makes the changes.
+- Visuals and UX: Astra (Codex provider) and Claude Fable, Igor's preferred visual judges.
+  When quota is tight, Astra alone is an acceptable panel; say so in the ledger.
+- Technical design, code readability, API shape: Sol and Antigravity Neon, or whatever
+  FATE (`chaldea_route`) and the live `orchestrator_capabilities` catalog offer under the
+  review-delegation quota rules.
+- Include at least one judge on a different provider from whoever makes the changes.
+
+The panel is fixed for the whole climb. Record each judge's provider, model and effort at
+baseline. If a judge becomes unavailable, either wait for it, or switch panels and rescore
+both the current best state and the candidate with the new panel before comparing them.
+Never compare scores from different panels. A target reached without the recorded panel is
+reported as unverified.
 
 Launch every judge through T3 `delegate_task` as described in review-delegation, with a
 fresh context each round. Never continue a judge thread with `t3_thread_send`: a judge that
-remembers its earlier score anchors on it.
+remembers its earlier score anchors on it. Without T3 delegation, independent judging is
+blocked: say so, and do not substitute self-assessment for a judged score.
 
 Keep the inputs identical across rounds so scores are comparable:
 
@@ -96,30 +103,28 @@ A 10 with listed issues is not a 10; ask that judge again in the next round.
 
 A measured score comes from a benchmark command that anyone can rerun on the exact source.
 
-- Run builds and benchmarks through `chaldea exec`, pinned to one host for the whole climb
-  so numbers stay comparable. Pass `--host` for that reason and say why. GPU work names the
-  intended device explicitly.
+- Run builds and benchmarks through `chaldea exec` and let Chaldea choose the host.
+  Deterministic scores such as size or recorded token counts need nothing more. For
+  timing- or memory-sensitive scores, measure the current best state and the candidate in
+  the same job where possible; when they must run in separate jobs, pin one host with
+  `--host` for the climb, because comparability is a verified requirement. GPU work names
+  the intended device explicitly.
 - Warm up, then repeat enough times to see the noise: at least 5 runs, more when the spread
   is wide. Report the median and the spread (min-max or p95). Use `hyperfine` for commands
   and the language's benchmark harness for functions.
 - A change counts as an improvement only when the medians differ by more than the observed
-  spread, or a repeated A/B run agrees. Otherwise it is noise; revert it unless it also
-  simplifies the code.
+  spread, or a repeated A/B run agrees. Otherwise it is noise and is reverted like any
+  other non-improvement.
 - Profile before choosing a change, and again after every few accepted steps: the
   bottleneck moves. Use the profiler that fits (`perf`, `py-spy`, `pprof`, heaptrack,
   `/usr/bin/time -v` for peak RSS, the browser performance panel). Attack the largest
   remaining cost first.
 
-Kinds of measured climbs:
-
-- **Latency and throughput**: wall time of a fixed workload, requests per second at a fixed
-  concurrency, startup time.
-- **Memory**: peak RSS, allocations, heap at steady state. Use the same input sizes each run.
-- **Size**: binary, bundle or image size, as reported by the build.
-- **Token usage**: total input and output tokens over a fixed prompt or task set, read from
-  the API usage fields or session transcripts, not estimated. Token climbs always need a
-  quality guardrail: a fixed eval set whose pass rate, or a judged quality score, may not
-  drop. Cheaper but worse is a regression.
+- Keep inputs fixed: the same workload, input sizes and configuration every run.
+- Token usage is counted, not estimated: total input and output tokens over a fixed prompt
+  or task set, read from API usage fields or session transcripts. Token climbs always need
+  a quality guardrail, a fixed eval set whose pass rate, or a judged quality score, that may
+  not drop. Cheaper but worse is a regression.
 
 ## 4. The loop
 
@@ -135,7 +140,12 @@ For each round:
 5. Decide:
    - Better and guardrails hold: keep it. Commit with the score in the message, for example
      `perf: cache parsed config (p50 412 to 288 ms)`.
-   - Same or worse: revert it. Record why in the ledger so the idea is not retried.
+   - Same, worse or within noise: revert it. Record why in the ledger so the idea is not
+     retried.
+
+   The kept state becomes the new incumbent, and its score is the bar for the next round.
+   If simplicity or another secondary goal matters, write it down in the framing as a
+   guardrail with an explicit tolerance; it never overrides the keep rule.
 6. Write the round to the ledger and check the stop conditions.
 
 Reject a change that games the score rather than improving the thing: hiding a failing
