@@ -21,7 +21,7 @@ DESTINATIONS = {
     "bin/opencode": ".local/bin/opencode",
     "opencode/huyang-profiles.js": ".config/opencode/plugins/huyang-profiles.js",
 }
-ADDED_FILES = set()
+ADDED_FILES = {"skills/formal-methods/SKILL.md", "skills/formal-methods/agents/openai.yaml"}
 COMPACT_RUNTIME = json.loads((ROOT / 'tests/fixtures/agent_config_compact_runtime.json').read_text())
 
 def compare(relative, data):
