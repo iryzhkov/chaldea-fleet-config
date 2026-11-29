@@ -51,9 +51,9 @@ def test_role_gates_chaldea_for_both_providers_and_converges(tmp_path):
     home = tmp_path / "home"
     (home / ".codex").mkdir(parents=True)
     codex = home / ".codex/config.toml"
-    claude = home / "claude.json"
+    claude = home / ".claude.json"
     codex.write_text('model = "personal"\n[mcp_servers.other]\ncommand = "/keep"\n')
-    claude.write_text(json.dumps({"other": {"type": "stdio", "command": "/keep"}}))
+    claude.write_text(json.dumps({"mcpServers": {"other": {"type": "stdio", "command": "/keep"}}}))
     play = tmp_path / "play.yml"
     play.write_text(yaml.safe_dump([{
         "name": "Exercise MCP registration in an isolated home",
@@ -64,7 +64,7 @@ def test_role_gates_chaldea_for_both_providers_and_converges(tmp_path):
             "ansible_python_interpreter": sys.executable,
             "fleet_home": str(home),
             "chaldea_node_version": NODE_VERSION,
-            "mcp_registrations_claude": [FAKE_CLAUDE, str(claude)],
+            "mcp_registrations_claude": [FAKE_CLAUDE, "--user-config", str(claude)],
         },
         "roles": ["mcp_registrations"],
     }]))
@@ -82,7 +82,7 @@ def test_role_gates_chaldea_for_both_providers_and_converges(tmp_path):
         return result.stdout
 
     def definitions():
-        return json.loads(claude.read_text()), tomllib.loads(codex.read_text())["mcp_servers"]
+        return json.loads(claude.read_text())["mcpServers"], tomllib.loads(codex.read_text())["mcp_servers"]
 
     run()  # Hosts without an enabled client or waits do not acquire the registration.
     assert all("chaldea" not in servers for servers in definitions())
@@ -111,7 +111,7 @@ def test_role_gates_chaldea_for_both_providers_and_converges(tmp_path):
     for servers in definitions():
         assert servers["chaldea"]["args"][-1] == str(home / ".config/chaldea/mcp.json")
     opencode = json.loads((home / ".config/opencode/opencode.json").read_text())
-    assert list(opencode["mcp"]) == ["chaldea"]
+    assert set(opencode["mcp"]) == {"chaldea", "uml"}
     assert opencode["mcp"]["chaldea"]["command"] == [expected["command"],
         str(home / ".local/share/chaldea/current/bin/chaldea"), "mcp", "--config",
         str(home / ".config/chaldea/mcp.json")]

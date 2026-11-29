@@ -41,6 +41,10 @@ session; it only keeps the tools and shared files those sessions use in place.
   `~/.codex/config.toml`). It removes any `local-file-llm` registration and
   leaves every other server alone. Diffs never show environment values.
   Remote servers may use native OAuth through `mcp_registrations_remote_servers`.
+  `mcp_registrations_open_servers` adds fleet-wide HTTPS entries with `auth_mode: none`
+  and empty provider options. It registers the LAN-only PlantUML server `uml`
+  with Claude, Codex and OpenCode. Antigravity supports only the managed bridge.
+  Set `state: absent` on an entry to remove it from those clients.
   The interactive `jocasta` selections for laptop, agent-a, agent-b and
   omarchy-pc use the [managed native helper](docs/managed-interactive-webmcp.md)
   with Claude and Codex. Ordinary OpenCode uses the

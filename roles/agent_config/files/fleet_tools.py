@@ -18,6 +18,8 @@ NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*")
 # one only where it registers that server. Ordinary managed profiles may include
 # Jocasta; restricted profiles still need their own explicit MCP selection.
 MCP = {
+    "uml": ("Diagrams", "- `uml` MCP renders PlantUML diagrams on the LAN for reviews, debugging and design. "
+            "Save reusable diagrams by name. Keep secrets out of diagrams."),
     "ov-memory": ("Memory", "- `ov-memory` MCP where registered: legacy shared memory; use the legacy section of `ov-memory`."),
     "ov": ("Native OV memory", "- `ov` MCP: native HTTP document memory for migrated Claude/Codex sessions; "
            "use the native section of `ov-memory`. OpenCode keeps legacy stdio where registered."),

@@ -12,7 +12,9 @@ description:
     refuses when the result would change anything else in the file.
   - For OpenCode, updates only mcp.NAME in opencode.json, preserving other settings.
   - Environment values never appear in the diff or the result.
-  - transport=remote registers an HTTP server with the client's native OAuth,
+  - auth_mode=none registers a plain HTTPS server with Claude, Codex or OpenCode.
+    It requires empty extra and accepts no helper settings.
+  - auth_mode=oauth registers an HTTP server with the client's native OAuth,
     from a URL and the provider's public OAuth options in extra (client ID,
     scopes, callback). It never writes command, args, env, headers, header
     helpers, bearer tokens or client secrets, and refuses extra keys outside
@@ -45,7 +47,7 @@ options:
   args: {description: Its arguments, type: list, elements: str}
   env: {description: Environment the server gets, type: dict}
   url: {description: HTTPS URL of a remote server, type: str}
-  auth_mode: {description: oauth or closed managed_helper mode, default: oauth, type: str}
+  auth_mode: {description: "oauth, none or closed managed_helper mode", default: oauth, type: str}
   helper_host: {description: Explicit approved host in managed_helper mode, type: str}
   helper_profile: {description: Closed managed_helper profile other than the name's default (ov-full), type: str}
   extra: {description: Further provider-specific keys, type: dict}
@@ -252,16 +254,17 @@ def remote_definition(module, provider, params):
         return {"type": "http", **definition} if provider == "claude" else definition
     if params.get("helper_host") is not None or params.get("helper_profile") is not None:
         module.fail_json(msg="helper_host belongs only to managed_helper auth mode")
-    unknown = sorted(set(extra) - REMOTE_EXTRA[provider])
-    oauth = extra.get("oauth", {})
-    if not isinstance(oauth, dict):
-        unknown.append("oauth")
-    else:
-        unknown += sorted("oauth." + field for field in set(oauth) - REMOTE_OAUTH[provider])
-    if unknown:
-        module.fail_json(msg=f"a remote {provider} server takes only public OAuth options; refusing {', '.join(unknown)}")
-    if public_projection(provider, extra) != extra or (isinstance(oauth, dict) and not oauth):
-        module.fail_json(msg=f"the public OAuth options for {params['name']} must be nonempty text, text lists or ports")
+    if params.get("auth_mode", "oauth") == "oauth":
+        unknown = sorted(set(extra) - REMOTE_EXTRA[provider])
+        oauth = extra.get("oauth", {})
+        if not isinstance(oauth, dict):
+            unknown.append("oauth")
+        else:
+            unknown += sorted("oauth." + field for field in set(oauth) - REMOTE_OAUTH[provider])
+        if unknown:
+            module.fail_json(msg=f"a remote {provider} server takes only public OAuth options; refusing {', '.join(unknown)}")
+        if public_projection(provider, extra) != extra or (isinstance(oauth, dict) and not oauth):
+            module.fail_json(msg=f"the public OAuth options for {params['name']} must be nonempty text, text lists or ports")
     if provider == "claude":
         return {"type": "http", "url": params["url"], **extra}
     if provider == "codex":
@@ -626,7 +629,7 @@ def main():
             "args": {"type": "list", "elements": "str", "default": []},
             "env": {"type": "dict", "default": {}, "no_log": True},
             "url": {"type": "str"},
-            "auth_mode": {"type": "str", "default": "oauth", "choices": ["oauth", "managed_helper"]},
+            "auth_mode": {"type": "str", "default": "oauth", "choices": ["oauth", "managed_helper", "none"]},
             "helper_host": {"type": "str"},
             "helper_profile": {"type": "str"},
             "extra": {"type": "dict", "default": {}},
@@ -644,7 +647,16 @@ def main():
 
 def check_transport(module, params):
     """A stdio server needs a command; a remote one a public HTTPS URL and no stdio fields."""
-    # Removal by name needs no authentication form, so absent is allowed in any mode.
+    if params.get("auth_mode") == "none":
+        if params["transport"] != "remote":
+            module.fail_json(msg="auth_mode none requires remote transport")
+        if params["provider"] == "antigravity":
+            module.fail_json(msg="Antigravity remote registrations support only the closed managed_helper bridge")
+        if params["name"] in MANAGED_SERVERS:
+            module.fail_json(msg="auth_mode none cannot use a managed server name")
+        if params["extra"] or params.get("helper_host") is not None or params.get("helper_profile") is not None:
+            module.fail_json(msg="auth_mode none requires empty extra and no helper settings")
+    # OAuth fallback removal by name needs no authentication form.
     if (params.get("provider") == "antigravity" and params["transport"] != "stdio"
             and params.get("auth_mode", "oauth") != "managed_helper" and params["state"] != "absent"):
         module.fail_json(msg="Antigravity remote registrations support only the closed managed_helper bridge")

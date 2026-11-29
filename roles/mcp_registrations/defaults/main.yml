@@ -64,3 +64,10 @@ mcp_registrations_codex_config: "{{ fleet_home }}/.codex/config.toml"
 # entry (docs/antigravity.md). An entry with only name and providers declares
 # providers for a managed entry and registers nothing by itself.
 mcp_registrations_remote_servers: []
+
+# Plain HTTPS registrations shared by every agent host. Use state: absent to remove one.
+mcp_registrations_open_servers:
+  - name: uml
+    url: https://mcp-uml.ryzhkov.dev/mcp
+    providers: [claude, codex, opencode]
+    auth_mode: none

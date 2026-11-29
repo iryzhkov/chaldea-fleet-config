@@ -91,6 +91,18 @@ def test_jocasta_mcp_grant_adds_only_its_guidance_line():
             fleet.render({}, profile({}, unknown))
 
 
+def test_uml_guidance_requires_its_own_grant():
+    plain = fleet.render({}, profile({}, ["ov-memory"]))
+    granted = fleet.render({}, profile({}, ["ov-memory", "uml"]))
+    assert "`uml`" not in plain
+    heading, guidance = fleet.MCP["uml"]
+    section = f"\n## {heading}\n{guidance}\n"
+    assert "PlantUML diagrams on the LAN" in guidance
+    assert "Keep secrets out of diagrams." in guidance
+    assert section in granted
+    assert granted.replace(section, "", 1) == plain
+
+
 def test_bad_profiles_fail_closed():
     for value in ({}, {"name": "restricted", "tools": {"*": ["execute"]}, "mcp": []}):
         with pytest.raises(ValueError):

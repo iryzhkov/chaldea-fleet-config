@@ -22,6 +22,8 @@ from test_mcp_registration import FAKE_CLAUDE, Failed, call
 ROOT = Path(__file__).resolve().parents[1]
 INTERACTIVE = ROOT / "inventory/host_vars/laptop/jocasta-interactive.yml"
 URL = "https://jocasta.mcp.ryzhkov.dev/mcp"
+UML_URL = "https://mcp-uml.ryzhkov.dev/mcp"
+UML = {"name": "uml", "url": UML_URL, "providers": ["claude", "codex", "opencode"], "auth_mode": "none"}
 CLIENT = "jocasta-laptop-interactive"
 SCOPE = "jocasta.read jocasta.write offline_access"
 SECRET = "SECRET-sentinel-4f1c"
@@ -87,12 +89,13 @@ def inventory_vars(host):
     return json.loads(result.stdout)
 
 
-def test_four_hosts_opt_in_and_the_role_default_is_off():
+def test_four_hosts_opt_in_to_managed_mcp_and_uml_is_a_fleet_default():
     defaults = yaml.safe_load((ROOT / "roles/mcp_registrations/defaults/main.yml").read_text())
     assert defaults["mcp_registrations_remote_servers"] == []
+    assert defaults["mcp_registrations_open_servers"] == [UML]
     assert defaults["mcp_registrations_providers"] == ["claude", "codex", "antigravity"]
     agent_defaults = yaml.safe_load((ROOT / "roles/agent_config/defaults/main.yml").read_text())
-    assert agent_defaults["agent_config_fleet_tools_profile"]["mcp"] == ["ov-memory"]
+    assert agent_defaults["agent_config_fleet_tools_profile"]["mcp"] == ["ov-memory", "uml"]
     for host in ("normandy", "homelab"):
         values = inventory_vars(host)
         assert "mcp_registrations_remote_servers" not in values, host
@@ -100,6 +103,7 @@ def test_four_hosts_opt_in_and_the_role_default_is_off():
     for host in ("laptop", "agent-a", "agent-b", "omarchy-pc"):
         values = inventory_vars(host)
         assert values["webmcp_interactive_enabled"] is True
+        assert "uml" in values["agent_config_fleet_tools_profile"]["mcp"]
         servers = values["mcp_registrations_remote_servers"]
         # Full OV and Shizune exist only on the two hosts that enable them;
         # their entries declare providers only and carry no url.
@@ -115,7 +119,7 @@ def test_four_hosts_opt_in_and_the_role_default_is_off():
 def test_role_selects_antigravity_only_through_the_managed_entries(tmp_path):
     """The real selection tasks: host-declared providers reach the fixed managed entries."""
     tasks = yaml.safe_load((ROOT / "roles/mcp_registrations/tasks/main.yml").read_text())
-    selection = [task for task in tasks if task["name"].startswith("Select ") or task["name"] == "Check the opt-in remote MCP servers"]
+    selection = [task for task in tasks if task["name"].startswith("Select ") or task["name"] == "Check the remote MCP servers"]
     everything = ["claude", "codex", "antigravity"]
     declared = [{"name": "jocasta", "url": URL, "providers": everything, "claude": EXTRA["claude"]},
                 {"name": "ov", "providers": everything}, {"name": "shizune", "providers": everything}]
@@ -147,7 +151,7 @@ def test_role_selects_antigravity_only_through_the_managed_entries(tmp_path):
     # The OAuth fallback keeps only entries with a url; the register task skips Antigravity there.
     fallback = run({"webmcp_interactive_enabled": False, "mcp_registrations_remote_servers": declared})
     assert [server["name"] for server in fallback] == ["jocasta"] and "auth_mode" not in fallback[0]
-    register = next(task for task in tasks if task["name"] == "Register the opt-in remote MCP servers")
+    register = next(task for task in tasks if task["name"] == "Register the remote MCP servers")
     from jinja2 import Environment
     condition = Environment().compile_expression(register["when"])
     assert not condition(item=[fallback[0], "antigravity"])
@@ -491,9 +495,31 @@ def test_stdio_transport_refuses_a_url(tmp_path):
         call("codex", codex_config=str(tmp_path / "config.toml"), name="x", command="/bin/x", url=URL)
 
 
-# The role: laptop-only remote loop over all three providers, stdio unchanged.
+@pytest.mark.parametrize("provider, overrides, message", [
+    ("codex", {"extra": {"oauth": {}}}, "requires empty extra"),
+    ("claude", {"extra": {"headers": {"Authorization": SECRET}}}, "requires empty extra"),
+    ("opencode", {"extra": {"unknown": True}}, "requires empty extra"),
+    ("codex", {"helper_host": "laptop"}, "no helper settings"),
+    ("claude", {"helper_profile": "ov-full"}, "no helper settings"),
+    ("antigravity", {}, "closed managed_helper bridge"),
+    ("codex", {"name": "ov"}, "managed server name"),
+    ("codex", {"url": "http://uml.example/mcp"}, "needs an https URL"),
+    ("codex", {"url": "https://user:pw@uml.example/mcp"}, "without credentials"),
+    ("codex", {"url": UML_URL + "?token=x"}, "without credentials"),
+    ("codex", {"auth_mode": "oauth"}, "public OAuth options"),
+])
+def test_plain_remote_validation(tmp_path, provider, overrides, message):
+    path = tmp_path / "config.toml"
+    params = {"name": "uml", "url": UML_URL, "transport": "remote", "auth_mode": "none"}
+    with pytest.raises(Failed, match=message) as failure:
+        call(provider, codex_config=str(path), **(params | overrides))
+    assert SECRET not in str(failure.value)
+    assert not path.exists()
 
-def test_role_registers_the_laptop_server_for_claude_and_codex_only(tmp_path):
+
+# The role: fleet-wide UML and independently opted-in Jocasta.
+
+def test_role_converges_uml_and_preserves_laptop_oauth_opt_in(tmp_path):
     home = tmp_path / "home"
     (home / ".codex").mkdir(parents=True)
     (home / ".config/opencode").mkdir(parents=True)
@@ -532,10 +558,15 @@ def test_role_registers_the_laptop_server_for_claude_and_codex_only(tmp_path):
                      "mcp_registrations_jocasta_interactive_state": state}
         return ["-e", json.dumps(variables)]
 
-    run()  # Default off: nothing remote anywhere, OpenCode untouched.
+    run()
+    assert user_servers(claude_json)["uml"] == {"type": "http", "url": UML_URL}
+    assert tomllib.loads(codex.read_text())["mcp_servers"]["uml"] == {"url": UML_URL}
+    uml_opencode = {"type": "remote", "url": UML_URL, "enabled": True}
+    assert json.loads(opencode.read_text())["mcp"]["uml"] == uml_opencode
+    assert re.search(r"changed=0\s", run())
     assert "jocasta" not in user_servers(claude_json)
     assert "jocasta" not in tomllib.loads(codex.read_text()).get("mcp_servers", {})
-    assert json.loads(opencode.read_text())["mcp"] == {"mine": {"type": "local", "command": ["/keep"]}}
+    assert json.loads(opencode.read_text())["mcp"] == {"mine": {"type": "local", "command": ["/keep"]}, "uml": uml_opencode}
 
     opencode_before = opencode.read_bytes()
     run(*opted("present"))
@@ -554,13 +585,20 @@ def test_role_registers_the_laptop_server_for_claude_and_codex_only(tmp_path):
     run(*opted("present", ["claude", "codex", "opencode"]))
     opencode_servers = json.loads(opencode.read_text())["mcp"]
     assert opencode_servers["jocasta"] == {"type": "remote", "url": URL, **EXTRA["opencode"], "enabled": True}
-    assert set(opencode_servers) == {"mine", "jocasta"}
+    assert set(opencode_servers) == {"mine", "jocasta", "uml"}
 
     run(*opted("absent", ["claude", "codex", "opencode"]))
     assert "jocasta" not in user_servers(claude_json)
     assert "jocasta" not in tomllib.loads(codex.read_text())["mcp_servers"]
-    assert set(json.loads(opencode.read_text())["mcp"]) == {"mine"}
+    assert set(json.loads(opencode.read_text())["mcp"]) == {"mine", "uml"}
     assert re.search(r"changed=0\s", run(*opted("absent")))
+
+    remove_uml = ["-e", json.dumps({"mcp_registrations_open_servers": [dict(UML, state="absent")]})]
+    run(*remove_uml)
+    assert "uml" not in user_servers(claude_json)
+    assert "uml" not in tomllib.loads(codex.read_text())["mcp_servers"]
+    assert set(json.loads(opencode.read_text())["mcp"]) == {"mine"}
+    assert re.search(r"changed=0\s", run(*remove_uml))
 
 
 def test_role_refuses_a_remote_name_shared_with_a_stdio_server(tmp_path):
