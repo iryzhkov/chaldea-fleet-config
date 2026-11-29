@@ -196,7 +196,7 @@ def test_mcp_registration_keeps_disabled_bytes_and_selects_current_when_enabled(
     assert home.is_relative_to(Path(os.environ["TMPDIR"]))
     variables = {
         "fleet_home": str(home), "chaldea_node_version": "26.10.0",
-        "mcp_registrations_claude": [str(ROOT / "tests/fake-claude"), str(home / "claude-mcp.json")],
+        "mcp_registrations_claude": [str(ROOT / "tests/fake-claude"), "--user-config", str(home / ".claude.json")],
     }
     for enabled in (False, True):
         variables["huyang_enabled"] = enabled
@@ -205,6 +205,6 @@ def test_mcp_registration_keeps_disabled_bytes_and_selects_current_when_enabled(
         command = str(home / ".local/share/huyang") + ("/current" if enabled else "") + "/bin/huyang"
         assert codex["command"] == command
         assert codex["args"] == ["mcp", "--profile", "full"]
-        claude = json.loads((home / "claude-mcp.json").read_text())
+        claude = json.loads((home / ".claude.json").read_text())["mcpServers"]
         assert claude["huyang"]["command"] == command
         assert claude["huyang"]["args"] == ["mcp", "--profile", "full"]

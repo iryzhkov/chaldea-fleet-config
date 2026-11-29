@@ -50,11 +50,11 @@ def test_native_adapters_match_main_golden():
     # Git blob IDs at 72add22, except the two mcp_registrations files, which
     # were deliberately extended for the Antigravity provider (PR #194), for
     # Antigravity's managed web MCP bridge entries (PR #202), and for the
-    # closed HoloNet library manager entry (PR #203).
+    # closed HoloNet library manager entry (PR #203), and for plain HTTPS registrations.
     # Jobs omit .git, so check the golden bytes directly.
     for path, expected in {
-        "roles/mcp_registrations/library/mcp_registration.py": "3b3b082e57e2b3df5f7f433aff686395f9060ffe",
-        "roles/mcp_registrations/tasks/main.yml": "b9250daf02b4a36c91de98ea627d08f6d897b970",
+        "roles/mcp_registrations/library/mcp_registration.py": "864fcf1b839d3d99414f538244300b994c96b242",
+        "roles/mcp_registrations/tasks/main.yml": "ef185891dfc674570c5f7f7d561b9c59b5bf6d07",
         "roles/webmcp_interactive/templates/opencode-webmcp-jocasta.js.j2": "70f98a89a833cc61e43733ac4b8096096e4215b2",
     }.items():
         data = (ROOT / path).read_bytes()

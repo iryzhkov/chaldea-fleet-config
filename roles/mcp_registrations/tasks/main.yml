@@ -253,7 +253,21 @@
     - webmcp_interactive_enabled | default(false) | bool
     - webmcp_interactive_holonet_library_enabled | default(false) | bool
 
-- name: Check the opt-in remote MCP servers
+- name: Check the fleet-wide unauthenticated MCP declarations
+  ansible.builtin.assert:
+    that:
+      - mcp_registrations_open_servers | map(attribute='auth_mode', default='oauth') | difference(['none']) | length == 0
+      - >-
+        mcp_registrations_open_servers | map(attribute='name')
+        | intersect(mcp_registrations_remote_servers | map(attribute='name') | list) | length == 0
+    fail_msg: Fleet-wide unauthenticated MCP servers require auth_mode none and names distinct from per-host remote declarations.
+    quiet: true
+
+- name: Append the fleet-wide unauthenticated MCP servers
+  ansible.builtin.set_fact:
+    mcp_registrations_effective_remote_servers: "{{ mcp_registrations_effective_remote_servers + mcp_registrations_open_servers }}"
+
+- name: Check the remote MCP servers
   ansible.builtin.assert:
     that:
       - mcp_registrations_effective_remote_servers | map(attribute='name') | unique | list | length == mcp_registrations_effective_remote_servers | length
@@ -264,6 +278,9 @@
       - >-
         mcp_registrations_effective_remote_servers | map(attribute='providers') | flatten
         | difference(['claude', 'codex', 'opencode', 'antigravity']) | length == 0
+      - >-
+        mcp_registrations_effective_remote_servers | selectattr('auth_mode', 'defined') | selectattr('auth_mode', 'equalto', 'none')
+        | map(attribute='providers') | flatten | select('equalto', 'antigravity') | list | length == 0
       # Antigravity only through the closed bridge, for these three managed entries.
       - >-
         mcp_registrations_effective_remote_servers | rejectattr('name', 'in', ['jocasta', 'ov', 'shizune'])
@@ -284,7 +301,7 @@
     quiet: true
   when: mcp_registrations_effective_remote_servers | length > 0
 
-- name: Register the opt-in remote MCP servers
+- name: Register the remote MCP servers
   mcp_registration:
     provider: "{{ item.1 }}"
     name: "{{ item.0.name }}"

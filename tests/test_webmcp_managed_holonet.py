@@ -160,7 +160,7 @@ def test_actual_selection_refuses_unqualified_provider_subset_before_native_writ
     tasks = yaml.safe_load((ROOT / "roles/mcp_registrations/tasks/main.yml").read_text())
     jocasta, _ = selection_tasks()
     selection = next(t for t in tasks if t["name"].startswith("Select the closed laptop HoloNet"))
-    guard = next(t for t in tasks if t["name"] == "Check the opt-in remote MCP servers")
+    guard = next(t for t in tasks if t["name"] == "Check the remote MCP servers")
     checks = []
     for index, providers in enumerate([["opencode"], ["claude", "opencode"], ["codex", "opencode"]]):
         values = {"webmcp_interactive_enabled": True, FLAG: True,

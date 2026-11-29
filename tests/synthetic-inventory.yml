@@ -23,7 +23,8 @@ all:
           mise_agents_install: false
           mcp_registrations_claude:
             - "{{ playbook_dir }}/tests/fake-claude"
-            - "{{ playbook_dir }}/.ci-home/claude-mcp.json"
+            - --user-config
+            - "{{ playbook_dir }}/.ci-home/.claude.json"
           t3_enabled: false
           pull_timer_enabled: false
           retention_timer_enabled: false

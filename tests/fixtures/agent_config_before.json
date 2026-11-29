@@ -9,7 +9,7 @@
     "roles/agent_config/files/bin/opencode": "e5122b5c45b43c31ef49306ecb836a5c963c7bc994e105e930135dfe86938b13",
     "roles/agent_config/files/claude/omarchy-setup/CLAUDE.md": "0629d7dd2f8598d95cb891ed08d17e7dad7736a2ff6df0b8ea211ffb6871f9c0",
     "roles/agent_config/files/codex/AGENTS.md": "880a61fd09f303e510127906a8ef238140168f2cb6cea90ede46c82a3903e63a",
-    "roles/agent_config/files/fleet_tools.py": "c88e08a2c6bca8822e8d807d1a240b36f57af3abb286a59967bcdd5a0c1f21b4",
+    "roles/agent_config/files/fleet_tools.py": "e90b32d720c798d872a66488451047fae6f10988f9cd64ad3022e77de20d3a3d",
     "roles/agent_config/files/opencode/huyang-profiles.js": "e46883992727741758115492030f75bb26dbea14dccd3a4b4c3459cc5547f6c4",
     "roles/agent_config/files/skills/agent-workflow/SKILL.md": "e62e37338ea430e458816e443ee8b7263561b1dd5d78c5eb01483f0ef68b9b02",
     "roles/agent_config/files/skills/agent-workflow/references/interactive-runtime.md": "b774d02bd9af120b29fd1f99232a19d6cb36d23a1f693753f9d696c2da809722",

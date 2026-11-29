@@ -46,7 +46,7 @@ class FakeModule:
 def call(provider, check_mode=False, **params):
     defaults = {"state": "present", "transport": "stdio", "command": None, "args": [], "env": {}, "url": None,
                 "extra": {}, "claude_command": ["claude"], "claude_config": None, "codex_config": None}
-    params = {**defaults, **params}
+    params = {**defaults, "provider": provider, **params}
     module = FakeModule(check_mode)
     with pytest.raises(Exit) as done:
         module_code.check_transport(module, params)
