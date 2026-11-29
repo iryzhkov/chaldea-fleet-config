@@ -1,0 +1,4 @@
+interface:
+  display_name: "Formal methods"
+  short_description: "Model checking, fuzzing and property tests"
+  default_prompt: "Choose and apply the right formal check for this code or protocol."
