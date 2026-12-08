@@ -5,6 +5,11 @@ ansible_connection: local
 ansible_python_interpreter: "{{ ansible_playbook_python }}"
 fleet_home: "{{ ansible_facts.user_dir }}"
 
+# Every host that runs the Chaldea clock-health adapter caps timesyncd's poll
+# interval (roles/timesyncd_poll). Servers have no pull timer, so they converge
+# it by hand with --tags timesyncd_poll.
+timesyncd_poll_enabled: true
+
 # Private repositories are read over SSH with a read-only deploy key per host
 # and repository, each behind a Host alias in ~/.ssh/config. The play checks
 # that the aliases exist; the keys and aliases are set up by hand. This
