@@ -72,6 +72,13 @@ def test_normal_quota_unit_hardening_from_actual_inventory(tmp_path, host):
                  vars=dict(chaldea_client_quota_no_new_privileges=True),
                  **{"ansible.builtin.template": dict(
                      src=template, dest=str(tmp_path / "default.service"), mode="0644")}),
+            # The isolated runtime keeps the flag whatever the host override
+            # says, including when the switch arrives as a truthy string.
+            *[dict(name=f"Render isolated runtime with switch {i}",
+                   vars=dict(chaldea_client_quota_runtime_enabled=switch),
+                   **{"ansible.builtin.template": dict(
+                       src=template, dest=str(tmp_path / f"runtime-{i}.service"), mode="0644")})
+              for i, switch in enumerate([True, "false"])],
         ])]))
     result = subprocess.run(["ansible-playbook", "-i", str(ROOT / "inventory"), str(play)],
                             cwd=ROOT, capture_output=True, text=True,
@@ -84,3 +91,7 @@ def test_normal_quota_unit_hardening_from_actual_inventory(tmp_path, host):
                       if host == "omarchy-pc" else default)
     assert b"/current/bin/chaldea quota observe" in actual
     assert b"quota-sharing" not in actual
+    for i in range(2):
+        runtime = (tmp_path / f"runtime-{i}.service").read_bytes()
+        assert b"quota-sharing" in runtime
+        assert b"NoNewPrivileges=yes\n" in runtime
