@@ -1,0 +1,42 @@
+---
+- name: Validate the timesyncd poll interval cap
+  ansible.builtin.assert:
+    that:
+      # timesyncd's minimum poll interval defaults to 32 s; the maximum must not
+      # fall below it, and above 1024 s a spike can outlive the cached sample.
+      - timesyncd_poll_interval_max_sec | int >= 32
+      - timesyncd_poll_interval_max_sec | int <= 1024
+      - timesyncd_poll_dropin_dir is match('^/[A-Za-z0-9/_.-]+$')
+    quiet: true
+
+- name: Read the systemd-timesyncd service state
+  ansible.builtin.systemd_service:
+    name: systemd-timesyncd.service
+  register: timesyncd_poll_service
+  check_mode: false
+
+# Hosts that use chrony or another time service are left alone.
+- name: Cap the timesyncd poll interval
+  when: timesyncd_poll_service.status.ActiveState | default('') == 'active'
+  block:
+    - name: Create the timesyncd drop-in directory
+      become: true
+      ansible.builtin.file:
+        path: "{{ timesyncd_poll_dropin_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install the poll interval drop-in
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ timesyncd_poll_dropin_dir }}/60-chaldea-poll.conf"
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          # Managed by chaldea-fleet-config role timesyncd_poll.
+          [Time]
+          PollIntervalMaxSec={{ timesyncd_poll_interval_max_sec | int }}
+      notify: Restart timesyncd

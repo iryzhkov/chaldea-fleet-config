@@ -1,0 +1,8 @@
+---
+# timesyncd reads its configuration only at start. A restart resynchronises
+# within seconds and does not step a clock that is already in sync.
+- name: Restart timesyncd
+  become: true
+  ansible.builtin.systemd_service:
+    name: systemd-timesyncd.service
+    state: restarted
