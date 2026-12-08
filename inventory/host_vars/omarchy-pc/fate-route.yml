@@ -1,8 +1,8 @@
 ---
 # Qualified client and protected reader canary, omarchy-pc only.
-# Client-v0.4.36 from Chaldea main 1ba301d; release assets verified by download.
-chaldea_client_version: client-v0.4.36
-chaldea_client_sha256: 094234ac319081c10dc558fb0dc7fcc8b62e4ae36910d312ff57a7acf690b01d
+# Client-v0.4.37 from Chaldea main a33dce3; release assets verified by download.
+chaldea_client_version: client-v0.4.37
+chaldea_client_sha256: a30fa317f692459a11de531b42b46e53d52f1cf3b1df163e8247b0cdb6bdcb68
 chaldea_client_route_targets:
   scores:
     enabled: true

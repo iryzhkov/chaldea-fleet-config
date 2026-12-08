@@ -28,3 +28,5 @@ all:
           t3_enabled: false
           pull_timer_enabled: false
           retention_timer_enabled: false
+          # The synthetic host runs unprivileged; tests/test_timesyncd_poll.py covers the role.
+          timesyncd_poll_enabled: false
