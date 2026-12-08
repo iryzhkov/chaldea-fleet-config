@@ -333,7 +333,7 @@ def test_all_hosts_use_the_pinned_exec_client(tmp_path):
     # with synthetic runtimes so an unexpected selected-client branch is detected.
     pc = hostvars["omarchy-pc"]
     assert pc["chaldea_client_enabled"]
-    assert pc["chaldea_client_version"] == "client-v0.4.36"
+    assert pc["chaldea_client_version"] == "client-v0.4.37"
     home = tmp_path / "home"
     paths = runtimes(home)
     result = playbook(tmp_path, {"fleet_home": str(home),
