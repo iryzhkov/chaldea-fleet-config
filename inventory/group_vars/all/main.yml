@@ -58,19 +58,19 @@ agent_tools_credential_files:
 # Chaldea runtime, independent of job toolchains; retention keeps this install.
 chaldea_node_version: "26.10.0"
 
-# Published client-v0.4.36 from Chaldea main 1ba301d
-# (v0.4.35 plus the exec probe cleanup fix for the intermittent exit 13 on
-# simultaneous submissions, and refusal reasons kept in the job journal, PR #121).
+# Published client-v0.4.37 from Chaldea main a33dce3
+# (v0.4.36 plus PR #125: a failed Codex app-server read no longer leaves the
+# T3-sourced quota plan field stuck in an error state; display only).
 # Archive and manifest SHA-256 verified by downloading both release assets.
-# Manifest SHA-256: 0cf19b98483d762acf224d3664ad2720aef6cd5a10474ca91f974bb190fd9abb.
+# Manifest SHA-256: 11b26e27030e6ad9d530bfeb63ff053e18001fc2b93636b98a90fac41750090c.
 # Desired ordinary-client pin for every host.
 # See docs/chaldea-client.md for installed-state and migration-owner obligations.
 chaldea_client_enabled: true
-chaldea_client_version: client-v0.4.36
-chaldea_client_sha256: "094234ac319081c10dc558fb0dc7fcc8b62e4ae36910d312ff57a7acf690b01d"
+chaldea_client_version: client-v0.4.37
+chaldea_client_sha256: "a30fa317f692459a11de531b42b46e53d52f1cf3b1df163e8247b0cdb6bdcb68"
 # The privileged helper consumes the same independently verified release.
-chaldea_token_helper_client_version: client-v0.4.36
-chaldea_token_helper_client_sha256: 094234ac319081c10dc558fb0dc7fcc8b62e4ae36910d312ff57a7acf690b01d
+chaldea_token_helper_client_version: client-v0.4.37
+chaldea_token_helper_client_sha256: a30fa317f692459a11de531b42b46e53d52f1cf3b1df163e8247b0cdb6bdcb68
 # Observed ordinary-client rollback history, not active per-host version pins.
 # Keep existing payloads/caches only; absent versions are never installed.
 # Keep client-v0.4.8 when the 0.4.11 upgrade moves previous to 0.4.9.
