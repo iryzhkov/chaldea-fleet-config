@@ -8,7 +8,13 @@
 # old. At timesyncd's default 2048 s maximum, one spike leaves the last good
 # sample 4096 s old by the next poll, so clock health, access trust and token
 # minting fail for about 496 s. Agent hosts and normandy showed these bursts
-# several times a day in December 2026. At 1024 s the last good sample stays
-# under an hour even across two consecutive spikes.
+# several times a day in December 2026. At a steady 1024 s poll the last good
+# sample is at most 2048 s old when a single spike is replaced, well inside the
+# hour. (While timesyncd is still ramping up its interval a second consecutive
+# spike can still outlast the cache; that is rare and short.)
+#
+# The role restarts timesyncd whenever its loaded maximum differs from the cap
+# and then reads it back, so a later drop-in that overrides this one fails the
+# play instead of passing silently.
 timesyncd_poll_interval_max_sec: 1024
 timesyncd_poll_dropin_dir: /etc/systemd/timesyncd.conf.d
