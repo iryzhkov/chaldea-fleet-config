@@ -1,0 +1,20 @@
+---
+# Caps systemd-timesyncd's maximum poll interval so the fail-closed Chaldea
+# clock check keeps a usable sample.
+#
+# timesyncd flags an occasional NTP sample as a spike. While the newest sample
+# is a spike, the clock-health adapter (access-maintenance.mjs clock-health)
+# reuses the last good sample, but only while that sample is at most 3600 s
+# old. At timesyncd's default 2048 s maximum, one spike leaves the last good
+# sample 4096 s old by the next poll, so clock health, access trust and token
+# minting fail for about 496 s. Agent hosts and normandy showed these bursts
+# several times a day in December 2026. At a steady 1024 s poll the last good
+# sample is at most 2048 s old when a single spike is replaced, well inside the
+# hour. (While timesyncd is still ramping up its interval a second consecutive
+# spike can still outlast the cache; that is rare and short.)
+#
+# The role restarts timesyncd whenever its loaded maximum differs from the cap
+# and then reads it back, so a later drop-in that overrides this one fails the
+# play instead of passing silently.
+timesyncd_poll_interval_max_sec: 1024
+timesyncd_poll_dropin_dir: /etc/systemd/timesyncd.conf.d

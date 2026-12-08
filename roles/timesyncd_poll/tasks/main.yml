@@ -1,0 +1,86 @@
+---
+- name: Validate the timesyncd poll interval cap
+  ansible.builtin.assert:
+    that:
+      # timesyncd's minimum poll interval defaults to 32 s; the maximum must not
+      # fall below it, and above 1024 s a spike can outlive the cached sample.
+      - timesyncd_poll_interval_max_sec | int >= 32
+      - timesyncd_poll_interval_max_sec | int <= 1024
+      - timesyncd_poll_dropin_dir is match('^/[A-Za-z0-9/_.-]+$')
+    quiet: true
+
+- name: Read the systemd-timesyncd service state
+  ansible.builtin.systemd_service:
+    name: systemd-timesyncd.service
+  register: timesyncd_poll_service
+  check_mode: false
+
+# Hosts that use chrony or another time service are left alone.
+- name: Cap the timesyncd poll interval
+  when: timesyncd_poll_service.status.ActiveState | default('') == 'active'
+  block:
+    - name: Create the timesyncd drop-in directory
+      become: true
+      ansible.builtin.file:
+        path: "{{ timesyncd_poll_dropin_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install the poll interval drop-in
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ timesyncd_poll_dropin_dir }}/60-chaldea-poll.conf"
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          # Managed by chaldea-fleet-config role timesyncd_poll.
+          [Time]
+          PollIntervalMaxSec={{ timesyncd_poll_interval_max_sec | int }}
+
+    # Compare what the running daemon has loaded rather than whether the file
+    # changed, so a pull that wrote the drop-in but failed before restarting is
+    # repaired by the next pull.
+    - name: Read the maximum poll interval timesyncd has loaded
+      ansible.builtin.command:
+        argv: &timesyncd_poll_read
+          - busctl
+          - --system
+          - get-property
+          - org.freedesktop.timesync1
+          - /org/freedesktop/timesync1
+          - org.freedesktop.timesync1.Manager
+          - PollIntervalMaxUSec
+      register: timesyncd_poll_loaded
+      changed_when: false
+      check_mode: false
+
+    - name: Restart timesyncd so it loads the cap
+      become: true
+      ansible.builtin.systemd_service:
+        name: systemd-timesyncd.service
+        state: restarted
+      register: timesyncd_poll_restart
+      when: timesyncd_poll_loaded.stdout.split() | last != (timesyncd_poll_interval_max_sec | int * 1000000) | string
+
+    - name: Read the loaded maximum after the restart
+      ansible.builtin.command:
+        argv: *timesyncd_poll_read
+      register: timesyncd_poll_after
+      changed_when: false
+      retries: 5
+      delay: 2
+      until: timesyncd_poll_after.rc == 0
+      when: timesyncd_poll_restart is changed and not ansible_check_mode
+
+    - name: Require timesyncd to run with the cap
+      ansible.builtin.assert:
+        that:
+          - timesyncd_poll_after.stdout.split() | last == (timesyncd_poll_interval_max_sec | int * 1000000) | string
+        fail_msg: >-
+          timesyncd loaded PollIntervalMaxUSec {{ timesyncd_poll_after.stdout.split() | last }}
+          after the restart; a drop-in that sorts after 60-chaldea-poll.conf overrides the cap.
+        quiet: true
+      when: timesyncd_poll_restart is changed and not ansible_check_mode
