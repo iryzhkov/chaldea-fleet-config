@@ -84,6 +84,17 @@ reviewed pair and the concrete public-key inventory are approved.
   256 MiB + N maximum snapshots (64 MiB each) for concurrent uploads. All slots
   write to the same image: the 20 GiB bound is aggregate, including crash leftovers,
   caches and artifacts; no per-slot image or space guarantee is added.
+  The image is mounted with barrier=0. Job state is disposable scratch, and with
+  barriers every fsync inside a job (SQLite commits in test suites, for example)
+  became a cache flush through the loop device, the host filesystem and, on the
+  agents, a ZFS zvol on QLC flash: about 18 ms per fsync on agent-a, against
+  0.08 ms without barriers. A single fsync-heavy job kept the host's IO pressure
+  (full avg60) above 30%, which T3 reports as the machine being overloaded.
+  The cost is crash safety: a host power loss or kernel crash can leave the image
+  inconsistent. If the mount then fails, the mountpoint stays root-owned 0755, so
+  jobs cannot write to it and fail instead of landing on the backing disk; recreate the image by stopping the mount unit, deleting
+  the image file and re-running the role. The template change reaches an already
+  mounted image only on remount (`mount -o remount,barrier=0 <state root>`) or reboot.
 - Each held slot owns its workspace and transport metadata. Multi-slot hosts
   use slot-N subdirectories; single-slot hosts retain the legacy layout.
   Only the held slot is cleaned, so another job's files cannot be deleted.

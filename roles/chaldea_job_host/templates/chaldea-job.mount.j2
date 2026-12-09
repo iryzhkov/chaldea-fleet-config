@@ -9,7 +9,7 @@ ConditionPathExists={{ chaldea_job_host_image }}
 What={{ chaldea_job_host_image }}
 Where={{ chaldea_job_host_state_root }}
 Type=ext4
-Options=loop,nofail,nodev,nosuid
+Options=loop,nofail,nodev,nosuid,barrier=0
 TimeoutSec=5
 [Install]
 WantedBy=multi-user.target
