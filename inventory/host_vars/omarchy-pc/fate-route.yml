@@ -1,8 +1,8 @@
 ---
 # Qualified client and protected reader canary, omarchy-pc only.
-# Client-v0.4.37 from Chaldea main a33dce3; release assets verified by download.
-chaldea_client_version: client-v0.4.37
-chaldea_client_sha256: a30fa317f692459a11de531b42b46e53d52f1cf3b1df163e8247b0cdb6bdcb68
+# Client-v0.4.38 from Chaldea main ee3881b; release assets verified by download.
+chaldea_client_version: client-v0.4.38
+chaldea_client_sha256: 83d3bf1f7456fa8f0460d8ab4c49f27e64145b0a79123a9a4aaca3f8c0ba3842
 chaldea_client_route_targets:
   scores:
     enabled: true
@@ -39,8 +39,19 @@ chaldea_client_route_targets:
     - "gemini-4-hydrogen*"
     - "gemini-4-argon*"
     - "gemini-3.8-flash*"
+    # These catalog models have no measured variants on AA index 5.1.
+    - "gpt-6-astra"
+    - "gpt-6.1-sol"
+    - "gpt-6.2-astra"
+    - "claude-fable-5-1"
   benchmark:
-    indexVersion: "5"
+    indexVersion: "5.1"
+    # Sol 6.2 scores 36 at low, 48 at medium and 51 at high.
+    # Opus 5.5 low scores 32 for bulk reading. Fable 5.2 low scores 51
+    # for critical reviews, where Opus 5.5 high at 48 misses the floor of 49.
     anchors:
-      bulk-read: [gpt-6.1-sol, claude-opus-5-5]
-      critical-review: [gpt-6.1-sol, claude-opus-5-5]
+      builder: [gpt-6.2-sol]
+      bulk-read: [gpt-6.2-sol, claude-opus-5-5]
+      critical-review: [gpt-6.2-sol, claude-fable-5-2]
+      general: [gpt-6.2-sol]
+      executor: [gpt-6.2-sol]
