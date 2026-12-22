@@ -6,7 +6,7 @@ import subprocess
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-CLIENT_SHA = "a30fa317f692459a11de531b42b46e53d52f1cf3b1df163e8247b0cdb6bdcb68"
+CLIENT_SHA = "83d3bf1f7456fa8f0460d8ab4c49f27e64145b0a79123a9a4aaca3f8c0ba3842"
 
 
 def test_signed_route_ceilings_are_only_homelab_append_and_pc_read():
@@ -41,7 +41,7 @@ def test_actual_inventory_shares_client_pin_and_limits_score_transport_to_pc():
     hosts = json.loads(result.stdout)["_meta"]["hostvars"]
     for host in ["agent-a", "agent-b", "laptop", "omarchy-pc"]:
         values = hosts[host]
-        assert values["chaldea_client_version"] == "client-v0.4.37"
+        assert values["chaldea_client_version"] == "client-v0.4.38"
         assert values["chaldea_token_helper_client_version"] == values["chaldea_client_version"]
         assert values["chaldea_token_helper_client_sha256"] == values["chaldea_client_sha256"]
         assert not values.get("chaldea_job_client_exec_entry"), host
@@ -59,10 +59,14 @@ def test_actual_inventory_shares_client_pin_and_limits_score_transport_to_pc():
         driverModels={"antigravity": ["gemini-4-neon"]},
         roleProviderExclusions={"bulk-read": ["antigravity"]},
         bans=["*sonnet*", "gemini-pro-orchestrator-*", "gpt-oss-*",
-              "gemini-4-hydrogen*", "gemini-4-argon*", "gemini-3.8-flash*"],
-        benchmark=dict(indexVersion="5", anchors={
-            "bulk-read": ["gpt-6.1-sol", "claude-opus-5-5"],
-            "critical-review": ["gpt-6.1-sol", "claude-opus-5-5"]}))
+              "gemini-4-hydrogen*", "gemini-4-argon*", "gemini-3.8-flash*",
+              "gpt-6-astra", "gpt-6.1-sol", "gpt-6.2-astra", "claude-fable-5-1"],
+        benchmark=dict(indexVersion="5.1", anchors={
+            "builder": ["gpt-6.2-sol"],
+            "bulk-read": ["gpt-6.2-sol", "claude-opus-5-5"],
+            "critical-review": ["gpt-6.2-sol", "claude-fable-5-2"],
+            "general": ["gpt-6.2-sol"],
+            "executor": ["gpt-6.2-sol"]}))
 
 
 def test_actual_managed_pc_rollback_releases_remain_explicitly_retained():
@@ -73,7 +77,7 @@ def test_actual_managed_pc_rollback_releases_remain_explicitly_retained():
 
 def test_only_the_builder_floor_is_lowered_and_default_release_is_preserved():
     common = yaml.safe_load((ROOT / "inventory/group_vars/all/main.yml").read_text())
-    assert common["chaldea_client_version"] == "client-v0.4.37"
+    assert common["chaldea_client_version"] == "client-v0.4.38"
     targets = yaml.safe_load((ROOT / "inventory/host_vars/omarchy-pc/fate-route.yml").read_text())[
         "chaldea_client_route_targets"]
     assert targets["floors"] == {"builder": 48}

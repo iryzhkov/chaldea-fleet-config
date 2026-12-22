@@ -58,19 +58,18 @@ agent_tools_credential_files:
 # Chaldea runtime, independent of job toolchains; retention keeps this install.
 chaldea_node_version: "26.10.0"
 
-# Published client-v0.4.37 from Chaldea main a33dce3
-# (v0.4.36 plus PR #125: a failed Codex app-server read no longer leaves the
-# T3-sourced quota plan field stuck in an error state; display only).
+# Published client-v0.4.38 from Chaldea main ee3881b
+# (PR #127: exact AA effort mappings for GPT-6.3 Astra and Claude 5.6).
 # Archive and manifest SHA-256 verified by downloading both release assets.
-# Manifest SHA-256: 11b26e27030e6ad9d530bfeb63ff053e18001fc2b93636b98a90fac41750090c.
+# Manifest SHA-256: 149a2f1cb41c90cb2604140abb0d9a7f8db769d7221c0028290f14a82f04a75e.
 # Desired ordinary-client pin for every host.
 # See docs/chaldea-client.md for installed-state and migration-owner obligations.
 chaldea_client_enabled: true
-chaldea_client_version: client-v0.4.37
-chaldea_client_sha256: "a30fa317f692459a11de531b42b46e53d52f1cf3b1df163e8247b0cdb6bdcb68"
+chaldea_client_version: client-v0.4.38
+chaldea_client_sha256: "83d3bf1f7456fa8f0460d8ab4c49f27e64145b0a79123a9a4aaca3f8c0ba3842"
 # The privileged helper consumes the same independently verified release.
-chaldea_token_helper_client_version: client-v0.4.37
-chaldea_token_helper_client_sha256: a30fa317f692459a11de531b42b46e53d52f1cf3b1df163e8247b0cdb6bdcb68
+chaldea_token_helper_client_version: client-v0.4.38
+chaldea_token_helper_client_sha256: 83d3bf1f7456fa8f0460d8ab4c49f27e64145b0a79123a9a4aaca3f8c0ba3842
 # Observed ordinary-client rollback history, not active per-host version pins.
 # Keep existing payloads/caches only; absent versions are never installed.
 # Keep client-v0.4.8 when the 0.4.11 upgrade moves previous to 0.4.9.
