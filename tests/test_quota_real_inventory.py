@@ -26,7 +26,7 @@ def test_real_inventory_patch_resolves_pc_reader_and_account_bindings(tmp_path):
     targets = json.loads(effective.stdout)["chaldea_client_route_targets"]
     assert targets["quotaConfigFile"].endswith("/.config/chaldea/quota-fleet-reader.json")
     assert targets["scores"]["enabled"] is True
-    assert targets["benchmark"]["indexVersion"] == "5"
+    assert targets["benchmark"]["indexVersion"] == "5.1"
     assert targets["announceHost"] == "homelab"
     role = tmp_path / "roles/chaldea_client"
     shutil.copytree(ROOT / "roles/chaldea_client/templates", role / "templates")
