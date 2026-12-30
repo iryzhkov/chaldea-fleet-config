@@ -37,6 +37,7 @@ agent_config_files:
 agent_config_skills:
   - agent-workflow
   - audit-lens
+  - catch-up
   - chaldea
   - chaldea-audit
   - codebase-design
