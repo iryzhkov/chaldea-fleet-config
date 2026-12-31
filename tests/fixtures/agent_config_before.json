@@ -14,6 +14,8 @@
     "roles/agent_config/files/skills/agent-workflow/SKILL.md": "e62e37338ea430e458816e443ee8b7263561b1dd5d78c5eb01483f0ef68b9b02",
     "roles/agent_config/files/skills/agent-workflow/references/interactive-runtime.md": "b774d02bd9af120b29fd1f99232a19d6cb36d23a1f693753f9d696c2da809722",
     "roles/agent_config/files/skills/audit-lens/SKILL.md": "d8959663cb92d72fedd73be1959d4715dceb24401c4d0edaf5312f522a8cf13a",
+    "roles/agent_config/files/skills/catch-up/SKILL.md": "a3cb9bccae8462a9c55cb4f100b812c354f16df22b818540b16660ca5362e4b4",
+    "roles/agent_config/files/skills/catch-up/agents/openai.yaml": "11dba8c57c60855451b9e90cad3d6433c5ba0be7a2fa4cd295359b42c94011a8",
     "roles/agent_config/files/skills/chaldea/SKILL.md": "fbffae6bf46a91e643261125cc57171ff30bf9ff5e31197be0281da3e07872da",
     "roles/agent_config/files/skills/chaldea-audit/SKILL.md": "92a8c08f4ad4225bc92c62caf4b2e7d5dcef98556a528d28fea76d708ee191a3",
     "roles/agent_config/files/skills/codebase-design/DEEPENING.md": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1",
